@@ -320,24 +320,35 @@ document.addEventListener('DOMContentLoaded', () => {
           contactForm.reset();
           submitBtn.textContent = '送信が完了しました ✓';
           submitBtn.style.background = '#10b981';
+
+          setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+            submitBtn.style.background = '';
+            submitBtn.style.opacity = '1';
+          }, 5000);
         } else {
-          showToast('送信エラー：システム設定をご確認ください。', 'error');
+          let errorMessage = '送信エラー：入力内容をご確認のうえ、再度お試しください。';
+          try {
+            const data = await response.json();
+            if (data && Array.isArray(data.errors) && data.errors.length > 0) {
+              console.error('Formspree error:', data.errors);
+            }
+          } catch (_) {
+            // ignore JSON parse error
+          }
+          showToast(errorMessage, 'error');
+          submitBtn.disabled = false;
           submitBtn.textContent = originalText;
+          submitBtn.style.opacity = '1';
         }
       } catch (error) {
-        // Fallback for demo or network error
-        showToast('通信エラー：ネットワーク接続をご確認ください。', 'error');
-        submitBtn.textContent = originalText;
-      }
-
-      setTimeout(() => {
+        console.error('Contact form network error:', error);
+        showToast('通信エラー：ネットワーク接続をご確認のうえ、再度お試しください。', 'error');
         submitBtn.disabled = false;
-        if (submitBtn.textContent === '送信が完了しました ✓') {
-          submitBtn.textContent = originalText;
-          submitBtn.style.background = '';
-        }
+        submitBtn.textContent = originalText;
         submitBtn.style.opacity = '1';
-      }, 5000);
+      }
     });
   }
 
